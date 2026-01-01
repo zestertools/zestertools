@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VideoGrab - Download TikTok & Instagram Videos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --tiktok: #000000;
+            --instagram: #E1306C;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #6366f1, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-light);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 8rem 2rem 3rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #fff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+
+        /* Platforms */
+        .platforms {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .platform {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        .platform i {
+            font-size: 1.5rem;
+        }
+
+        /* Tab Container */
+        .tab-container {
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            padding: 0 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+            color: var(--text-muted);
+        }
+
+        .tab-btn.active {
+            transform: scale(1.05);
+        }
+
+        .tab-btn.tiktok.active {
+            background: var(--tiktok);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .tab-btn.instagram.active {
+            background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+            color: #fff;
+            box-shadow: 0 0 30px rgba(225, 48, 108, 0.3);
+        }
+
+        /* Download Box */
+        .download-box {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            color: var(--text-light);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .download-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            min-width: 150px;
+            justify-content: center;
+        }
+
+        .download-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .info-text {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Result Section */
+        .result-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .video-preview {
+            background: rgba(0,0,0,0.3);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .video-thumbnail {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(135deg, #333, #555);
+            border-radius: 12px;
+            overflow: hidden;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-thumbnail video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-thumbnail .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .video-thumbnail:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-overlay i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .video-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-info h3 {
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+            line-height: 1.4;
+        }
+
+        .video-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .video-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .download-options {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+
+        .option-btn {
+            padding: 0.75rem 1.25rem;
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .option-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .option-btn.primary {
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white;
+            border: none;
+        }
+
+        .option-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Error Message */
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-top: 1rem;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            color: #fca5a5;
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        .error-message i {
+            color: var(--error);
+            font-size: 1.25rem;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .features h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* How to Section */
+        .how-to {
+            padding: 4rem 2rem;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .how-to-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .how-to h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .step {
+            text-align: center;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+
+        .step h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .step p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(0,0,0,0.3);
+            padding: 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-light);
+        }
+
+        .copyright {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            max-width: 350px;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast.error i {
+            color: var(--error);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--primary);
+        }
+
+        .toast.info i {
+            color: var(--primary);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .download-btn {
+                width: 100%;
+            }
+
+            .video-preview {
+                flex-direction: column;
+            }
+
+            .video-thumbnail {
+                width: 100%;
+                height: 300px;
+            }
+
+            .download-options {
+                justify-content: center;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tab-btn {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+            }
+        }
+
+        /* API Status */
+        .api-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            justify-content: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-download"></i> VideoGrab
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-to">How to Use</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h1>Download Videos Instantly</h1>
+        <p>Free online tool to download TikTok and Instagram Reels videos in HD quality. No watermark, no registration required.</p>
+        
+        <div class="platforms">
+            <div class="platform">
+                <i class="fab fa-tiktok"></i>
+                <span>TikTok</span>
+            </div>
+            <div class="platform">
+                <i class="fab fa-instagram"></i>
+                <span>Instagram Reels</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Tool -->
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab-btn tiktok active" data-platform="tiktok">
+                <i class="fab fa-tiktok"></i> TikTok
+            </button>
+            <button class="tab-btn instagram" data-platform="instagram">
+                <i class="fab fa-instagram"></i> Instagram
+            </button>
+        </div>
+
+        <div class="download-box">
+            <div class="input-group">
+                <input type="text" id="videoUrl" placeholder="Paste TikTok video URL here...">
+                <button class="download-btn" id="downloadBtn">
+                    <span class="btn-text"><i class="fas fa-search"></i> Fetch Video</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+            </div>
+            <p class="info-text">
+                <i class="fas fa-info-circle"></i> 
+                <span id="infoText">Paste the video URL and click to fetch video details</span>
+            </p>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorText">Error message here</span>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section" id="resultSection">
+                <div class="video-preview">
+                    <div class="video-thumbnail" id="videoThumbnail">
+                        <img src="" alt="Video Thumbnail" id="thumbnailImg">
+                        <div class="play-overlay">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="video-info">
+                        <h3 id="videoTitle">Video Title</h3>
+                        <div class="video-meta">
+                            <span><i class="fas fa-user"></i> <span id="videoAuthor">@username</span></span>
+                            <span><i class="fas fa-clock"></i> <span id="videoDuration">0:00</span></span>
+                        </div>
+                        <div class="video-stats">
+                            <div class="stat">
+                                <div class="stat-value" id="videoLikes">0</div>
+                                <div class="stat-label">Likes</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="videoComments">0</div>
+                                <div class="stat-label">Comments</div>
+                            </div>
+                            <div class="stat">
+                                <div class="stat-value" id="videoShares">0</div>
+                                <div class="stat-label">Shares</div>
+                            </div>
+                        </div>
+                        <div class="download-options">
+                            <button class="option-btn primary" id="downloadHD">
+                                <i class="fas fa-download"></i> HD No Watermark
+                            </button>
+                            <button class="option-btn" id="downloadSD">
+                                <i class="fas fa-download"></i> SD Quality
+                            </button>
+                            <button class="option-btn" id="downloadAudio">
+                                <i class="fas fa-music"></i> Audio Only
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="api-status">
+                <div class="status-dot"></div>
+                <span>API Status: Online | Free & Fast Downloads</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <h2>Why Choose VideoGrab?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-bolt"></i>
+                <h3>Lightning Fast</h3>
+                <p>Download videos in seconds with our optimized servers.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-hd"></i>
+                <h3>HD Quality</h3>
+                <p>Get the highest quality available, up to 1080p resolution.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-ban"></i>
+                <h3>No Watermark</h3>
+                <p>Download TikTok videos without the annoying watermark.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Safe & Secure</h3>
+                <p>No registration required. We don't store your data.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-infinity"></i>
+                <h3>Unlimited Downloads</h3>
+                <p>Download as many videos as you want, completely free.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-mobile-alt"></i>
+                <h3>Mobile Friendly</h3>
+                <p>Works perfectly on all devices.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How to Use Section -->
+    <section class="how-to" id="how-to">
+        <div class="how-to-container">
+            <h2>How to Download Videos</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Copy URL</h3>
+                    <p>Open TikTok or Instagram, find the video, and copy the share link.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Paste URL</h3>
+                    <p>Paste the copied URL into the input field above.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Download</h3>
+                    <p>Click download and choose your preferred quality.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Contact Us</a>
+        </div>
+        <p class="copyright">© 2024 VideoGrab. All rights reserved.</p>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script>
+        // ============================================
+        // API CONFIGURATION - CHOOSE YOUR OPTION
+        // ============================================
+        
+        const API_CONFIG = {
+            // Option 1: RapidAPI (Uncomment and add your key)
+            // rapidApiKey: 'YOUR_RAPIDAPI_KEY_HERE',
+            
+            // Option 2: Free API (Default - No key required)
+            useFreeTier: true
+        };
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+        
+        const elements = {
+            tabBtns: document.querySelectorAll('.tab-btn'),
+            videoUrlInput: document.getElementById('videoUrl'),
+            downloadBtn: document.getElementById('downloadBtn'),
+            btnText: document.querySelector('.btn-text'),
+            spinner: document.querySelector('.spinner'),
+            resultSection: document.getElementById('resultSection'),
+            errorMessage: document.getElementById('errorMessage'),
+            errorText: document.getElementById('errorText'),
+            toast: document.getElementById('toast'),
+            toastMessage: document.getElementById('toastMessage'),
+            
+            // Video elements
+            thumbnailImg: document.getElementById('thumbnailImg'),
+            videoTitle: document.getElementById('videoTitle'),
+            videoAuthor: document.getElementById('videoAuthor'),
+            videoDuration: document.getElementById('videoDuration'),
+            videoLikes: document.getElementById('videoLikes'),
+            videoComments: document.getElementById('videoComments'),
+            videoShares: document.getElementById('videoShares'),
+            
+            // Download buttons
+            downloadHD: document.getElementById('downloadHD'),
+            downloadSD: document.getElementById('downloadSD'),
+            downloadAudio: document.getElementById('downloadAudio')
+        };
+
+        let currentPlatform = 'tiktok';
+        let currentVideoData = null;
+
+        // ============================================
+        // API FUNCTIONS
+        // ============================================
+
+        // Free TikTok API (TikWM)
+        async function fetchTikTokVideo(url) {
+            try {
+                const response = await fetch('https://www.tikwm.com/api/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `url=${encodeURIComponent(url)}&hd=1`
+                });
+
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    return {
+                        success: true,
+                        data: {
+                            title: data.data.title || 'TikTok Video',
+                            author: data.data.author?.nickname || data.data.author?.unique_id || 'Unknown',
+                            authorId: data.data.author?.unique_id || '',
+                            thumbnail: data.data.cover || data.data.origin_cover,
+                            duration: data.data.duration || 0,
+                            likes: data.data.digg_count || 0,
+                            comments: data.data.comment_count || 0,
+                            shares: data.data.share_count || 0,
+                            plays: data.data.play_count || 0,
+                            downloadUrls: {
+                                noWatermark: data.data.play,
+                                hd: data.data.hdplay || data.data.play,
+                                watermark: data.data.wmplay,
+                                audio: data.data.music
+                            }
+                        }
+                    };
+                } else {
+                    return {
+                        success: false,
+                        error: data.msg || 'Failed to fetch video'
+                    };
+                }
+            } catch (error) {
+                console.error('API Error:', error);
+                return {
+                    success: false,
+                    error: 'Network error. Please try again.'
+                };
+            }
+        }
+
+        // Instagram API (using alternative method)
+        async function fetchInstagramVideo(url) {
+            try {
+                // Using a free Instagram API endpoint
+                const response = await fetch(`https://api.saveig.app/api/v1/download?url=${encodeURIComponent(url)}`);
+                const data = await response.json();
+                
+                if (data.status === 'success' && data.data) {
+                    return {
+                        success: true,
+                        data: {
+                            title: 'Instagram Reel',
+                            author: data.data.username || 'Unknown',
+                            thumbnail: data.data.thumbnail || '',
+                            duration: 0,
+                            likes: 0,
+                            comments: 0,
+                            shares: 0,
+                            downloadUrls: {
+                                noWatermark: data.data.video_url,
+                                hd: data.data.video_url,
+                                audio: null
+                            }
+                        }
+                    };
+                }
+                
+                // Fallback message for Instagram
+                return {
+                    success: false,
+                    error: 'Instagram download may require additional setup. Try TikTok for best results.'
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    error: 'Instagram API temporarily unavailable. Please try TikTok.'
+                };
+            }
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        function formatNumber(num) {
+            if (num >= 1000000) {
+                return (num / 1000000).toFixed(1) + 'M';
+            } else if (num >= 1000) {
+                return (num / 1000).toFixed(1) + 'K';
+            }
+            return num.toString();
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function validateUrl(url) {
+            const patterns = {
+                tiktok: /^https?:\/\/(www\.|vm\.|vt\.)?(tiktok\.com)/i,
+                instagram: /^https?:\/\/(www\.)?instagram\.com\/(p|reel|reels)/i
+            };
+            return patterns[currentPlatform].test(url);
+        }
+
+        function showToast(message, type = 'success') {
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                info: 'fa-info-circle'
+            };
+            
+            elements.toast.querySelector('i').className = `fas ${icons[type]}`;
+            elements.toastMessage.textContent = message;
+            elements.toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 4000);
+        }
+
+        function showError(message) {
+            elements.errorText.textContent = message;
+            elements.errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            elements.errorMessage.classList.remove('show');
+        }
+
+        function setLoading(loading) {
+            if (loading) {
+                elements.btnText.style.display = 'none';
+                elements.spinner.style.display = 'block';
+                elements.downloadBtn.disabled = true;
+            } else {
+                elements.btnText.style.display = 'flex';
+                elements.spinner.style.display = 'none';
+                elements.downloadBtn.disabled = false;
+            }
+        }
+
+        function triggerDownload(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // ============================================
+        // MAIN FUNCTIONS
+        // ============================================
+
+        async function fetchVideo() {
+            const url = elements.videoUrlInput.value.trim();
+            
+            hideError();
+            elements.resultSection.classList.remove('show');
+            
+            if (!url) {
+                showError('Please enter a video URL');
+                return;
+            }
+
+            if (!validateUrl(url)) {
+                showError(`Please enter a valid ${currentPlatform === 'tiktok' ? 'TikTok' : 'Instagram'} URL`);
+                return;
+            }
+
+            setLoading(true);
+
+            let result;
+            if (currentPlatform === 'tiktok') {
+                result = await fetchTikTokVideo(url);
+            } else {
+                result = await fetchInstagramVideo(url);
+            }
+
+            setLoading(false);
+
+            if (result.success) {
+                currentVideoData = result.data;
+                displayVideoInfo(result.data);
+                showToast('Video found! Choose download option.', 'success');
+            } else {
+                showError(result.error);
+                showToast(result.error, 'error');
+            }
+        }
+
+        function displayVideoInfo(data) {
+            elements.thumbnailImg.src = data.thumbnail;
+            elements.videoTitle.textContent = data.title || 'Video';
+            elements.videoAuthor.textContent = `@${data.author}`;
+            elements.videoDuration.textContent = formatDuration(data.duration);
+            elements.videoLikes.textContent = formatNumber(data.likes);
+            elements.videoComments.textContent = formatNumber(data.comments);
+            elements.videoShares.textContent = formatNumber(data.shares);
+            
+            elements.resultSection.classList.add('show');
+        }
+
+        function downloadVideo(quality) {
+            if (!currentVideoData) {
+                showToast('Please fetch a video first', 'error');
+                return;
+            }
+
+            let downloadUrl;
+            let filename;
+
+            switch (quality) {
+                case 'hd':
+                    downloadUrl = currentVideoData.downloadUrls.hd || currentVideoData.downloadUrls.noWatermark;
+                    filename = `${currentPlatform}_video_hd.mp4`;
+                    break;
+                case 'sd':
+                    downloadUrl = currentVideoData.downloadUrls.noWatermark;
+                    filename = `${currentPlatform}_video.mp4`;
+                    break;
+                case 'audio':
+                    downloadUrl = currentVideoData.downloadUrls.audio;
+                    filename = `${currentPlatform}_audio.mp3`;
+                    break;
+            }
+
+            if (downloadUrl) {
+                // Open in new tab for download
+                window.open(downloadUrl, '_blank');
+                showToast('Download started! Check your browser downloads.', 'success');
+            } else {
+                showToast('This download option is not available for this video', 'error');
+            }
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        // Tab switching
+        elements.tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                elements.tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentPlatform = btn.dataset.platform;
+                
+                elements.videoUrlInput.placeholder = currentPlatform === 'tiktok' 
+                    ? 'Paste TikTok video URL here...'
+                    : 'Paste Instagram Reel URL here...';
+                
+                elements.resultSection.classList.remove('show');
+                hideError();
+                elements.videoUrlInput.value = '';
+            });
+        });
+
+        // Fetch button
+        elements.downloadBtn.addEventListener('click', fetchVideo);
+
+        // Enter key
+        elements.videoUrlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') fetchVideo();
+        });
+
+        // Download buttons
+        elements.downloadHD.addEventListener('click', () => downloadVideo('hd'));
+        elements.downloadSD.addEventListener('click', () => downloadVideo('sd'));
+        elements.downloadAudio.addEventListener('click', () => downloadVideo('audio'));
+
+        // Auto-detect platform on paste
+        elements.videoUrlInput.addEventListener('paste', (e) => {
+            setTimeout(() => {
+                const url = elements.videoUrlInput.value.trim();
+                if (url.includes('tiktok')) {
+                    elements.tabBtns.forEach(b => b.classList.remove('active'));
+                    document.querySelector('.tab-btn.tiktok').classList.add('active');
+                    currentPlatform = 'tiktok';
+                } else if (url.includes('instagram')) {
+                    elements.tabBtns.forEach(b => b.classList.remove('active'));
+                    document.querySelector('.tab-btn.instagram').classList.add('active');
+                    currentPlatform = 'instagram';
+                }
+            }, 100);
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        console.log('VideoGrab initialized successfully!');
+    </script>
+</body>
+</html>
